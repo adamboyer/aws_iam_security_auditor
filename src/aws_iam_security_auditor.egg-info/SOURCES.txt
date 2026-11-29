@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/aws_iam_security_auditor/__init__.py
+src/aws_iam_security_auditor/aws_client.py
+src/aws_iam_security_auditor/cli.py
+src/aws_iam_security_auditor/policy_analyzer.py
+src/aws_iam_security_auditor/trust_analyzer.py
+src/aws_iam_security_auditor.egg-info/PKG-INFO
+src/aws_iam_security_auditor.egg-info/SOURCES.txt
+src/aws_iam_security_auditor.egg-info/dependency_links.txt
+src/aws_iam_security_auditor.egg-info/entry_points.txt
+src/aws_iam_security_auditor.egg-info/requires.txt
+src/aws_iam_security_auditor.egg-info/top_level.txt
+tests/test_aws_client.py
+tests/test_trust_analyzer.py

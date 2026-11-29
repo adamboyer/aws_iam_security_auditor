@@ -1,0 +1,2 @@
+[console_scripts]
+aws-iam-auditor = aws_iam_security_auditor.cli:main
