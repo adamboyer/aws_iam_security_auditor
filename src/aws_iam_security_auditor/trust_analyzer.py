@@ -74,28 +74,11 @@ def detect_wildcard_principal(role):
             print("Reason: Role trust policy permits a wildcard principal.\n")
 
 def detect_cross_account_trust(role, account_id):
-    """
-    Identify IAM role trust policies that allow principals
-    from external AWS accounts to assume the role.
+    """Detect IAM role trust policies that allow principals from external AWS accounts to assume the role and print warning
 
-    Args:
-        role: IAM role dictionary returned by ListRoles.
-        account_id: AWS account ID being audited.
-
-    Requirements:
-        1. Extract and normalize trust statements.
-        2. Only inspect Allow statements.
-        3. Check whether Action includes sts:AssumeRole.
-        4. Extract the AWS Principal value.
-        5. Handle a single principal or a list.
-        6. Extract the AWS account ID from each principal.
-        7. Compare it against account_id.
-        8. Report any cross-account trust relationships.
-
-    Security:
-        Read-only analysis.
-        Report external access as requiring review,
-        not as a confirmed vulnerability.
+    Keyword arguments:
+    role -- AWS IAM role dict 
+    account_id -- AWS account ID
     """
 
     cross_account_trusts = []

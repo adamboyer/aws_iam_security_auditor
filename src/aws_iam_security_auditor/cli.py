@@ -24,7 +24,7 @@ def parse_arguments():
 def display_identity(identity):
     """Print formated string of identity's Account, ARN, and User ID
 
-    Keyward arguments:
+    Keyword arguments:
     identity -- AWS Boto3 Identity object
     """
 
@@ -41,18 +41,10 @@ def display_identity(identity):
     print(textwrap.dedent(result))
 
 def display_iam_roles(roles):
-    """
-    Display the IAM role inventory.
+    """Print formated string of the IAM role inventory
 
-    Requirements:
-        - Display each role's name.
-        - Display each role's ARN.
-        - Display each role's creation date.
-        - Display the total number of roles.
-        - Handle an empty list gracefully.
-
-    Documentation:
-        https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/list_roles.html
+    Keyward arguments:
+    roles -- list of AWS roles 
     """
 
     print("AWS IAM Role Inventory")
@@ -70,94 +62,10 @@ def main():
         profile = parse_arguments()
         aws_session = create_aws_session(profile)
         identity = get_aws_identity(aws_session)
-        # display_identity(identity)
+        display_identity(identity)
 
         roles = list_iam_roles(aws_session)
-        # display_iam_roles(roles)
-
-        # for role in roles:
-        #     analyze_role_trust(role)
-
-        synthetic_roles = [
-            {
-                "RoleName": "FakeRole1",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": "*",
-                            "Action": "sts:AssumeRole"
-                        }
-                    ]
-                }
-            },
-            {
-                "RoleName": "FakeRole2",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {"AWS": "*"},
-                            "Action": "STS:ASSUMEROLE"
-                        }
-                    ]
-                }
-            },
-            {
-                "RoleName": "FakeRole3",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {"AWS": ["qwerqwerqwer", "*"]},
-                            "Action": ["sts:TagSession", "sts:AssumeRole"]
-                        }
-                    ]
-                }
-            },
-            {
-                "RoleName": "FakeRole4",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": "*",
-                            "Action": "sts:TagSession"
-                        }
-                    ]
-                }
-            },
-            {
-                "RoleName": "FakeRole5",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Deny",
-                            "Principal": "*",
-                            "Action": "sts:AssumeRole"
-                        }
-                    ]
-                }
-            },
-            {
-                "RoleName": "FakeRole5",
-                "AssumeRolePolicyDocument": {
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {"Service": "lambda.amazonaws.com"},
-                            "Action": "sts:AssumeRole"
-                        }
-                    ]
-                }
-            }
-        ]
-
-        # for rol in synthetic_roles:
-        #     detect_wildcard_principal(rol)
-
-        detect_wildcard_principal(role)
-
+        display_iam_roles(roles)
 
     except ProfileNotFound:
         print("Profile '{0}' could not be found".format(profile), file=sys.stderr)
