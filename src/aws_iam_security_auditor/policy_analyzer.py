@@ -1,3 +1,5 @@
+from aws_iam_security_auditor.constants import HIGH_RISK_IAM_ACTIONS
+
 def detect_full_administrative_access(policy_document):
     """
     Identify policy statements that allow
@@ -107,4 +109,34 @@ def detect_broad_resource_permissions(policy_document):
             result.append(idx)
 
     return result
-  
+
+
+
+def detect_high_risk_iam_actions(policy_document):
+    """
+    Identify Allow statements containing
+    high-risk IAM actions.
+
+    Args:
+        policy_document: IAM permissions policy dictionary.
+
+    Returns:
+        List of tuples:
+        (statement_number, risky_action)
+    """
+    access_statement = normalize_access_statement(policy_document.get("Statement", []))
+   
+    matches = set()
+    result = [] 
+
+    for idx, statement in enumerate(access_statement, start=1):
+        if statement['effect'] != 'allow':
+            continue
+
+        for action in statement['action']:
+            if action.lower() in HIGH_RISK_IAM_ACTIONS:
+                if (idx, action.lower()) not in matches:
+                    matches.add((idx, action.lower()))
+                    result.append((idx, action))
+
+    return result

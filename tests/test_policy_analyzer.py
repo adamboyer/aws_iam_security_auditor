@@ -195,3 +195,35 @@ def test_detect_broad_resource_permissions():
     #Assert
     assert result == expected_result
 
+def test_detect_high_risk_iam_actions():
+    #Arrange
+    mock_policy_doc = {
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": [
+                    "iam:PassRole",
+                    "IAM:PASSROLE",
+                    "s3:GetObject",
+                    "iam:CreateAccessKey"
+                ],
+                "Resource": "*"
+            },
+            {
+                "Effect": "Deny",
+                "Action": "iam:AttachRolePolicy",
+                "Resource": "*"
+            }
+        ]
+    }
+
+    expected_result = [
+        (1, "iam:PassRole"),
+        (1, "iam:CreateAccessKey")
+    ]
+
+    #Act
+    result = detect_high_risk_iam_actions(mock_policy_doc)
+
+    #Assert
+    assert result == expected_result
