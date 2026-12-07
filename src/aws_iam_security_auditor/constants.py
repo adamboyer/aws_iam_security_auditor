@@ -7,3 +7,7 @@ HIGH_RISK_IAM_ACTIONS = {
     "iam:createpolicyversion": "Can create new versions of managed policies.",
     "iam:setdefaultpolicyversion": "Can activate an existing managed policy version."
 }
+
+IAM_004 = "IAM-004"
+
+REVIEW = "REVIEW"
