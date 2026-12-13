@@ -8,7 +8,7 @@ def build_high_risk_iam_findings( role_name: str, policy_name: str, matches: lis
     Args:
         role_name: IAM role name
         policy_name: IAM policy name
-        matches:  list of dictionaries with iam_action as key and description of why the iam_action is risky
+        matches:  list of tuples (statement_number, iam_action)
 
     Returns:
         list of high risk SecurityFinding objects or empty list
