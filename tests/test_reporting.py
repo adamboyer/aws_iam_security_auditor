@@ -1,5 +1,4 @@
 from aws_iam_security_auditor.reporting import *
-from aws_iam_security_auditor.constants import IAM_001, HIGH, FULL_ADMIN_ACCESS_RISK_DESCRIPTION
 from aws_iam_security_auditor.models import SecurityFinding
 
 def test_build_high_risk_iam_findings():
@@ -47,12 +46,12 @@ def test_build_full_admin_findings_with_one_match():
 
     expected_result = [
         SecurityFinding(
-            rule_id=IAM_001,
-            severity=HIGH,
+            rule_id="IAM-001",
+            severity="HIGH",
             role_name=mock_role_name,
             policy_name=mock_policy_name,
             statement_number=1,
-            description=FULL_ADMIN_ACCESS_RISK_DESCRIPTION,
+            description="Policy statement allows all actions on all resources.",
             action=None
         )
     ]
@@ -71,21 +70,21 @@ def test_build_full_admin_findings_with_multiple_matches():
 
     expected_result = [
         SecurityFinding(
-            rule_id=IAM_001,
-            severity=HIGH,
+            rule_id="IAM-001",
+            severity="HIGH",
             role_name=mock_role_name,
             policy_name=mock_policy_name,
             statement_number=1,
-            description=FULL_ADMIN_ACCESS_RISK_DESCRIPTION,
+            description="Policy statement allows all actions on all resources.",
             action=None
         ),
         SecurityFinding(
-            rule_id=IAM_001,
-            severity=HIGH,
+            rule_id="IAM-001",
+            severity="HIGH",
             role_name=mock_role_name,
             policy_name=mock_policy_name,
             statement_number=3,
-            description=FULL_ADMIN_ACCESS_RISK_DESCRIPTION,
+            description="Policy statement allows all actions on all resources.",
             action=None
         )
     ]
