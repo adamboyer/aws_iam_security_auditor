@@ -36,3 +36,75 @@ def test_build_high_risk_iam_findings():
 
     #Assert
     assert result == expected_result
+
+
+def test_build_full_admin_findings_with_one_match():
+    #Arrange
+    mock_role_name = "AdminRole"
+    mock_policy_name = "CustomPolicy"
+    mock_matches = [1]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-001",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions on all resources.",
+            action=None
+        )
+    ]
+
+    #Act
+    result = build_full_admin_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_full_admin_findings_with_multiple_matches():
+    #Arrange
+    mock_role_name = "AdminRole"
+    mock_policy_name = "CustomPolicy"
+    mock_matches = [1,3]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-001",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions on all resources.",
+            action=None
+        ),
+        SecurityFinding(
+            rule_id="IAM-001",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=3,
+            description="Policy statement allows all actions on all resources.",
+            action=None
+        )
+    ]
+
+    #Act
+    result = build_full_admin_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_full_admin_findings_with_no_matches():
+    #Arrange
+    mock_role_name = "AdminRole"
+    mock_policy_name = "CustomPolicy"
+    mock_matches = []
+
+    expected_result = []
+
+    #Act
+    result = build_full_admin_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
