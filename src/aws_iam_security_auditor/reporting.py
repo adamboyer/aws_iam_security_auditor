@@ -1,7 +1,7 @@
-from aws_iam_security_auditor.constants import IAM_004, IAM_001, REVIEW, HIGH, HIGH_RISK_IAM_ACTIONS, FULL_ADMIN_ACCESS_RISK_DESCRIPTION
+from aws_iam_security_auditor.constants import *
 from aws_iam_security_auditor.models import SecurityFinding
 
-def build_high_risk_iam_findings( role_name: str, policy_name: str, matches: list):
+def build_high_risk_iam_findings(role_name: str, policy_name: str, matches: list):
     """
     Build SecurityFinding object for high risk findings
 
@@ -30,9 +30,9 @@ def build_high_risk_iam_findings( role_name: str, policy_name: str, matches: lis
 
     return result
 
-def build_full_admin_findings( role_name: str, policy_name: str, matches: list):
+def build_full_admin_findings(role_name: str, policy_name: str, matches: list):
     """
-    Build SecurityFinding object for full admin findings
+    Build SecurityFinding objects for full admin findings
 
     Args:
         role_name: IAM role name
@@ -59,3 +59,31 @@ def build_full_admin_findings( role_name: str, policy_name: str, matches: list):
 
     return result
     
+def build_service_wildcard_findings(role_name: str, policy_name: str, matches: list):
+    """
+    Build SecurityFinding objects for service wildcard findings
+
+    Args:
+        role_name: IAM role name
+        policy_name: IAM policy name
+        matches: list of (statement_number, iam_action)
+    
+    Returns:
+        list of service wildcard SecurityFinding objects or empty list
+    """
+    result = []
+
+    for statement_num, iam_action in matches:
+        result.append(
+            SecurityFinding(
+                rule_id=IAM_002,
+                severity=REVIEW,
+                role_name=role_name,
+                policy_name=policy_name,
+                statement_number=statement_num,
+                description=SERVICE_WILDCARD_RISK_DESCRIPTION,
+                action=iam_action
+            )
+        )
+
+    return result

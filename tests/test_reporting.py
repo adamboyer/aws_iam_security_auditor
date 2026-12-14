@@ -108,3 +108,80 @@ def test_build_full_admin_findings_with_no_matches():
 
     #Assert
     assert result == expected_result
+
+
+def test_build_service_wildcard_findings_with_one_match():
+    #Arrange
+    mock_role_name = "PaymentProccessingRole"
+    mock_policy_name = "CustomPaymentPolicy"
+    mock_matches = [
+        (1, "iam:*")
+    ]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-002",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions for an AWS service.",
+            action="iam:*"
+        )
+    ]
+
+    #Act
+    result = build_service_wildcard_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_service_wildcard_findings_with_multiple_matches():
+    #Arrange
+    mock_role_name = "AppRole"
+    mock_policy_name = "ApplicationRole"
+    mock_matches = [
+        (1, "s3:*"),
+        (3, "kms:*")
+    ]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-002",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions for an AWS service.",
+            action="s3:*"
+        ),
+        SecurityFinding(
+            rule_id="IAM-002",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=3,
+            description="Policy statement allows all actions for an AWS service.",
+            action="kms:*"
+        )
+    ]
+
+    #Act
+    result = build_service_wildcard_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_service_wildcard_findings_with_no_matches():
+    #Arrange
+    mock_role_name = "AppRole"
+    mock_policy_name = "ApplicationRole"
+    mock_matches = []
+
+    expected_result = []
+
+    #Act
+    result = build_service_wildcard_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
