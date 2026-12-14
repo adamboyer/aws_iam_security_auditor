@@ -1,5 +1,6 @@
 from aws_iam_security_auditor.constants import *
 from aws_iam_security_auditor.models import SecurityFinding
+from aws_iam_security_auditor.policy_analyzer import detect_high_risk_iam_actions, detect_full_administrative_access, detect_service_level_wildcards, detect_broad_resource_permissions
 
 def build_high_risk_iam_findings(role_name: str, policy_name: str, matches: list):
     """
@@ -114,5 +115,50 @@ def build_broad_resource_findings(role_name: str, policy_name: str, matches: lis
                 action=None
             )
         )
+
+    return result
+
+
+def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
+    """
+    Utilizes all four detection rules to build a consolidated list of Security findings
+
+    Args:
+        role_name: IAM role name
+        policy_name: IAM policy name
+        policy_document: IAM policy document
+
+    Returns:
+        list of consolidated SecurityFinging objects or empty list
+    """
+    result = []
+
+    high_risk_findings = build_high_risk_iam_findings(
+        role_name, 
+        policy_name, 
+        detect_high_risk_iam_actions(policy_document)
+    )
+    result.extend(high_risk_findings)
+
+    full_admin_findings = build_full_admin_findings(
+        role_name,
+        policy_name,
+        detect_full_administrative_access(policy_document)
+    )
+    result.extend(full_admin_findings)
+
+    service_wildcard_findings = build_service_wildcard_findings(
+        role_name,
+        policy_name,
+        detect_service_level_wildcards(policy_document)
+    )
+    result.extend(service_wildcard_findings)
+
+    broad_resource_findings = build_broad_resource_findings(
+        role_name,
+        policy_name,
+        detect_broad_resource_permissions(policy_document)
+    )
+    result.extend(broad_resource_findings)
 
     return result

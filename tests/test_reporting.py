@@ -265,3 +265,143 @@ def test_build_broad_resource_findings_with_no_matches():
 
     #Assert
     assert result == expected_result
+
+def test_analyze_policy_with_full_admin():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_policy_doc = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": ["s3:getobject","*"]
+            }
+        ]
+
+    }
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-001",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions on all resources.",
+            action=None
+        ),
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows access to all resources.",
+            action=None
+        ),
+    ]
+
+    #Act
+    result = analyze_policy(mock_role_name, mock_policy_name, mock_policy_doc)
+
+    #Assert
+    assert result == expected_result
+
+def test_analyze_policy_with_iam_wildcard():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_policy_doc = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+            "Effect": "Allow",
+            "Action": "iam:*",
+            "Resource": "*"
+            }
+        ]
+
+    }
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-002",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions for an AWS service.",
+            action="iam:*"
+        ),
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows access to all resources.",
+            action=None
+        ),
+    ]
+
+    #Act
+    result = analyze_policy(mock_role_name, mock_policy_name, mock_policy_doc)
+
+    #Assert
+    assert result == expected_result
+
+def test_analyze_policy_with_high_risk_iam_action():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_policy_doc = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+            "Effect": "Allow",
+            "Action": "IAM:PUTROLEPOLICY",
+            "Resource": "arn:aws:s3:::example-bucket/cat.png"
+            }
+        ]
+
+    }
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Can add or modify inline role permissions.",
+            action="IAM:PUTROLEPOLICY"
+        )
+    ]
+
+    #Act
+    result = analyze_policy(mock_role_name, mock_policy_name, mock_policy_doc)
+
+    #Assert
+    assert result == expected_result
+
+def test_analyze_policy_no_matching_permissions():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_policy_doc = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+            "Effect": "Deny",
+            "Action": "IAM:PUTROLEPOLICY",
+            "Resource": "*"
+            }
+        ]
+
+    }
+    expected_result = []
+
+    #Act
+    result = analyze_policy(mock_role_name, mock_policy_name, mock_policy_doc)
+
+    #Assert
+    assert result == expected_result
