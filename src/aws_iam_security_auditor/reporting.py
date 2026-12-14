@@ -87,3 +87,32 @@ def build_service_wildcard_findings(role_name: str, policy_name: str, matches: l
         )
 
     return result
+
+def build_broad_resource_findings(role_name: str, policy_name: str, matches: list):
+    """
+    Build SecurityFinding objects for broad resource findings
+
+    Args:
+        role_name: IAM role name
+        policy_name: IMA policy name
+        matches: list of matching statement numbers
+
+    Returns:
+        list of broad resource SecurityFinding objects or empty list
+    """
+    result = []
+
+    for statement_num in matches:
+        result.append(
+            SecurityFinding(
+                rule_id=IAM_003,
+                severity=REVIEW,
+                role_name=role_name,
+                policy_name=policy_name,
+                statement_number=statement_num,
+                description=BROAD_RESOURCE_RISK_DESCRIPTION,
+                action=None
+            )
+        )
+
+    return result

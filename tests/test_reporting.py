@@ -175,13 +175,93 @@ def test_build_service_wildcard_findings_with_multiple_matches():
 def test_build_service_wildcard_findings_with_no_matches():
     #Arrange
     mock_role_name = "AppRole"
-    mock_policy_name = "ApplicationRole"
+    mock_policy_name = "ApplicationPolicy"
     mock_matches = []
 
     expected_result = []
 
     #Act
     result = build_service_wildcard_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_broad_resource_findings_with_one_match():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_matches = [1]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows access to all resources.",
+            action=None
+        )
+    ]
+
+    #Act
+    result = build_broad_resource_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_broad_resource_findings_with_multiple_matches():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_matches = [1,5,9]
+
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows access to all resources.",
+            action=None
+        ),
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=5,
+            description="Policy statement allows access to all resources.",
+            action=None
+        ),
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=9,
+            description="Policy statement allows access to all resources.",
+            action=None
+        )
+    ]
+
+    #Act
+    result = build_broad_resource_findings(mock_role_name, mock_policy_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_broad_resource_findings_with_no_matches():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_policy_name = "MockPolicy"
+    mock_matches = []
+
+    expected_result = []
+
+    #Act
+    result = build_broad_resource_findings(mock_role_name, mock_policy_name, mock_matches)
 
     #Assert
     assert result == expected_result
