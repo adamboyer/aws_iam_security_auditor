@@ -8,8 +8,12 @@ HIGH_RISK_IAM_ACTIONS = {
     "iam:setdefaultpolicyversion": "Can activate an existing managed policy version."
 }
 FULL_ADMIN_ACCESS_RISK_DESCRIPTION = "Policy statement allows all actions on all resources."
+SERVICE_WILDCARD_RISK_DESCRIPTION = "Policy statement allows all actions for an AWS service."
+BROAD_RESOURCE_RISK_DESCRIPTION = "Policy statement allows access to all resources."
 
 IAM_001 = "IAM-001"
+IAM_002 = "IAM-002"
+IAM_003 = "IAM-003"
 IAM_004 = "IAM-004"
 
 HIGH = "HIGH"
