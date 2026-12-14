@@ -133,13 +133,6 @@ def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
     """
     result = []
 
-    high_risk_findings = build_high_risk_iam_findings(
-        role_name, 
-        policy_name, 
-        detect_high_risk_iam_actions(policy_document)
-    )
-    result.extend(high_risk_findings)
-
     full_admin_findings = build_full_admin_findings(
         role_name,
         policy_name,
@@ -160,5 +153,12 @@ def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
         detect_broad_resource_permissions(policy_document)
     )
     result.extend(broad_resource_findings)
+
+    high_risk_findings = build_high_risk_iam_findings(
+        role_name, 
+        policy_name, 
+        detect_high_risk_iam_actions(policy_document)
+    )
+    result.extend(high_risk_findings)
 
     return result
