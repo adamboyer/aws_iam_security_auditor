@@ -165,13 +165,14 @@ def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
 
     return result
 
-def export_findings_to_json(findings: list):
+def export_findings_to_json(findings: list, ouput_file_path: str):
     """
     Itterates over all findings and writes them to a json file
     Args:
         findings: list of SecurityFinding objects
+        ouput_file_path: destination path with filename (eg. /reports/findings.json)
     Returns:
-        the file path of the JSON file created
+        the file path of the JSON file created or None if the directory provided doesn't exist
     """
     result = []
     for finding in findings:
@@ -187,8 +188,10 @@ def export_findings_to_json(findings: list):
             }
         )
 
-    file_path = Path.cwd() / "reports" / "findings.json"
-    file_path.parent.mkdir(parents=True, exist_ok=True) 
+    file_path = Path(ouput_file_path)
+
+    if file_path.parent.exists() == False:
+        return None
 
     with open(file_path, "w") as f:
         f.write(json.dumps(result, indent=4))

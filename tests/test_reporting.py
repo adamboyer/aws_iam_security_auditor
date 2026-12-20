@@ -407,7 +407,34 @@ def test_analyze_policy_no_matching_permissions():
     #Assert
     assert result == expected_result
 
-def test_export_findings_json():
+def test_export_findings_to_json_with_nonexistent_dir():
+    #Arrange
+    mock_role_name = "MockRule"
+    mock_policy_name = "MockPolicy"
+    mock_findings = [
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Can add or modify inline role permissions.",
+            action="IAM:PUTROLEPOLICY"
+        )
+    ]
+
+    mock_file_path = Path.cwd() / "fake_dir" / "findings.json"
+
+    #Act
+    result = export_findings_to_json(mock_findings, mock_file_path)
+
+    #Assert
+    assert result == None
+
+
+    
+
+def test_export_findings_to_json():
     #Arrange
     mock_role_name = "MockRule"
     mock_policy_name = "MockPolicy"
@@ -512,7 +539,7 @@ def test_export_findings_json():
     ]
 
     #Act
-    result = export_findings_to_json(mock_findings)
+    result = export_findings_to_json(mock_findings, expected_json_file_path)
 
     #Assert
     assert result == expected_json_file_path
