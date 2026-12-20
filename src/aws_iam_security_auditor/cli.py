@@ -28,6 +28,7 @@ def parse_arguments():
     if args.output != None:
         output_file_path = validate_output_file_path(args.output)
     else:
+        Path("./reports").mkdir(parents=False, exist_ok=True)
         return {"profile":args.profile, "output":Path("./reports/findings.json")}
     result = {"profile":args.profile, "output":output_file_path}
 
