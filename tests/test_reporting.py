@@ -1,6 +1,7 @@
 from aws_iam_security_auditor.reporting import *
 from aws_iam_security_auditor.models import SecurityFinding
 from pathlib import Path
+import pytest
 
 def test_build_high_risk_iam_findings():
     #Arrange
@@ -426,10 +427,8 @@ def test_export_findings_to_json_with_nonexistent_dir():
     mock_file_path = Path.cwd() / "fake_dir" / "findings.json"
 
     #Act
-    result = export_findings_to_json(mock_findings, mock_file_path)
-
-    #Assert
-    assert result == None
+    with pytest.raises(FileNotFoundError):
+        export_findings_to_json(mock_findings, mock_file_path)
 
 
     

@@ -190,9 +190,6 @@ def export_findings_to_json(findings: list, ouput_file_path: str):
 
     file_path = Path(ouput_file_path)
 
-    if file_path.parent.exists() == False:
-        return None
-
     with open(file_path, "w") as f:
         f.write(json.dumps(result, indent=4))
 
