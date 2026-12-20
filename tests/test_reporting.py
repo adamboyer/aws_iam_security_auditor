@@ -408,7 +408,7 @@ def test_analyze_policy_no_matching_permissions():
     #Assert
     assert result == expected_result
 
-def test_export_findings_to_json_with_nonexistent_dir():
+def test_export_findings_to_json_with_nonexistent_dir(tmp_path):
     #Arrange
     mock_role_name = "MockRule"
     mock_policy_name = "MockPolicy"
@@ -424,16 +424,16 @@ def test_export_findings_to_json_with_nonexistent_dir():
         )
     ]
 
-    mock_file_path = Path.cwd() / "fake_dir" / "findings.json"
+    mock_file_path = tmp_path / "fake_dir" / "findings.json"
 
-    #Act
+    #Act/Assert
     with pytest.raises(FileNotFoundError):
         export_findings_to_json(mock_findings, mock_file_path)
 
 
     
 
-def test_export_findings_to_json():
+def test_export_findings_to_json(tmp_path):
     #Arrange
     mock_role_name = "MockRule"
     mock_policy_name = "MockPolicy"
@@ -485,9 +485,8 @@ def test_export_findings_to_json():
         )
     ]
 
-    cwd = Path.cwd()
 
-    expected_json_file_path = cwd /"reports" / "findings.json"
+    expected_json_file_path = tmp_path / "findings.json"
 
     expected_json_from_file = [
         {
