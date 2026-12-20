@@ -1,5 +1,7 @@
 from aws_iam_security_auditor.reporting import *
 from aws_iam_security_auditor.models import SecurityFinding
+from pathlib import Path
+import pytest
 
 def test_build_high_risk_iam_findings():
     #Arrange
@@ -405,3 +407,142 @@ def test_analyze_policy_no_matching_permissions():
 
     #Assert
     assert result == expected_result
+
+def test_export_findings_to_json_with_nonexistent_dir(tmp_path):
+    #Arrange
+    mock_role_name = "MockRule"
+    mock_policy_name = "MockPolicy"
+    mock_findings = [
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Can add or modify inline role permissions.",
+            action="IAM:PUTROLEPOLICY"
+        )
+    ]
+
+    mock_file_path = tmp_path / "fake_dir" / "findings.json"
+
+    #Act/Assert
+    with pytest.raises(FileNotFoundError):
+        export_findings_to_json(mock_findings, mock_file_path)
+
+
+    
+
+def test_export_findings_to_json(tmp_path):
+    #Arrange
+    mock_role_name = "MockRule"
+    mock_policy_name = "MockPolicy"
+    mock_findings = [
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Can add or modify inline role permissions.",
+            action="IAM:PUTROLEPOLICY"
+        ),
+        SecurityFinding(
+            rule_id="IAM-002",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows all actions for an AWS service.",
+            action="iam:*"
+        ),
+        SecurityFinding(
+            rule_id="IAM-003",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name=mock_policy_name,
+            statement_number=1,
+            description="Policy statement allows access to all resources.",
+            action=None
+        ),
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name="PaymentProcessingRole",
+            policy_name="CustomPaymentPolicy",
+            statement_number=1,
+            description="Can pass privileged IAM roles to AWS services",
+            action="iam:PassRole"
+        ),
+        SecurityFinding(
+            rule_id="IAM-004",
+            severity="REVIEW",
+            role_name="PaymentProcessingRole",
+            policy_name="CustomPaymentPolicy",
+            statement_number=2,
+            description="Can create long-lived IAM user credentials.",
+            action="iam:CreateAccessKey"
+        )
+    ]
+
+
+    expected_json_file_path = tmp_path / "findings.json"
+
+    expected_json_from_file = [
+        {
+            "rule_id": "IAM-004",
+            "severity": "REVIEW",
+            "role_name": mock_role_name,
+            "policy_name": mock_policy_name,
+            "statement_number": 1,
+            "description": "Can add or modify inline role permissions.",
+            "action": "IAM:PUTROLEPOLICY"
+        },
+        {
+            "rule_id": "IAM-002",
+            "severity": "REVIEW",
+            "role_name": mock_role_name,
+            "policy_name": mock_policy_name,
+            "statement_number": 1,
+            "description":"Policy statement allows all actions for an AWS service.",
+            "action":"iam:*"
+        },
+        {
+            "rule_id": "IAM-003",
+            "severity":"REVIEW",
+            "role_name":mock_role_name,
+            "policy_name":mock_policy_name,
+            "statement_number":1,
+            "description":"Policy statement allows access to all resources.",
+            "action":None
+        },
+        {
+            "rule_id": "IAM-004",
+            "severity":"REVIEW",
+            "role_name":"PaymentProcessingRole",
+            "policy_name":"CustomPaymentPolicy",
+            "statement_number":1,
+            "description":"Can pass privileged IAM roles to AWS services",
+            "action":"iam:PassRole"
+        },
+        {
+            "rule_id": "IAM-004",
+            "severity":"REVIEW",
+            "role_name":"PaymentProcessingRole",
+            "policy_name":"CustomPaymentPolicy",
+            "statement_number":2,
+            "description":"Can create long-lived IAM user credentials.",
+            "action":"iam:CreateAccessKey"
+        }
+    ]
+
+    #Act
+    result = export_findings_to_json(mock_findings, expected_json_file_path)
+
+    #Assert
+    assert result == expected_json_file_path
+
+    with open(result, "r") as f:
+        data = json.load(f)
+
+    assert data == expected_json_from_file

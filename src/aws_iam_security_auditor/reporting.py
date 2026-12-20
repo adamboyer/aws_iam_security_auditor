@@ -1,6 +1,8 @@
 from aws_iam_security_auditor.constants import *
 from aws_iam_security_auditor.models import SecurityFinding
 from aws_iam_security_auditor.policy_analyzer import detect_high_risk_iam_actions, detect_full_administrative_access, detect_service_level_wildcards, detect_broad_resource_permissions
+import json
+from pathlib import Path
 
 def build_high_risk_iam_findings(role_name: str, policy_name: str, matches: list):
     """
@@ -162,3 +164,33 @@ def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
     result.extend(high_risk_findings)
 
     return result
+
+def export_findings_to_json(findings: list, ouput_file_path: str):
+    """
+    Itterates over all findings and writes them to a json file
+    Args:
+        findings: list of SecurityFinding objects
+        ouput_file_path: destination path with filename (eg. /reports/findings.json)
+    Returns:
+        the file path of the JSON file created or None if the directory provided doesn't exist
+    """
+    result = []
+    for finding in findings:
+        result.append(
+            {
+               "rule_id": finding.rule_id,
+               "severity": finding.severity,
+               "role_name": finding.role_name,
+               "policy_name": finding.policy_name,
+               "statement_number": finding.statement_number,
+               "description": finding.description,
+               "action": finding.action
+            }
+        )
+
+    file_path = Path(ouput_file_path)
+
+    with open(file_path, "w") as f:
+        f.write(json.dumps(result, indent=4))
+
+    return file_path 
