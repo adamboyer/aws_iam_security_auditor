@@ -6,7 +6,7 @@ from pathlib import Path
 
 def test_parse_arguments(monkeypatch, tmp_path):
     #Arrange
-    monkeypatch.setattr(sys, "argv", ["cli.py", "--profile", "default", "--output", tmp_path / "findings.json"])
+    monkeypatch.setattr(sys, "argv", ["cli.py", "--profile", "default", "--output", str(tmp_path / "findings.json")])
 
     #Act
     result = parse_arguments()
