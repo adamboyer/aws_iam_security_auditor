@@ -3,6 +3,8 @@ import argparse
 import boto3
 import sys
 import textwrap
+from pathlib import Path
+from aws_iam_security_auditor.exceptions import InvalidOutputPath
 
 from botocore.exceptions import (
     ProfileNotFound,
@@ -17,9 +19,37 @@ from aws_iam_security_auditor.trust_analyzer import detect_wildcard_principal
 def parse_arguments():
     """Return -p/--profile commandline argument as a string"""
     parser = argparse.ArgumentParser(description="AWS IAM SECURITY AUDITOR")
-    parser.add_argument("-p","--profile", required=True)
+    parser.add_argument("-p", "--profile", required=True)
+    parser.add_argument("-o", "--output", required=False)
     args = parser.parse_args()
-    return args.profile
+
+    output_file_path = None
+
+    if args.output != None:
+        output_file_path = validate_output_file_path(args.output)
+        if output_file_path == None:
+            raise InvalidOutputPath(f"All directories in the --output path must already exist, you provided {args.output}")
+
+    result = {"profile":args.profile, "output":output_file_path}
+
+    return result
+    
+
+def validate_output_file_path(output_file_path: str):
+    """
+    Takes file path as string and returns Path object
+
+    Args:
+        output_file_path: the file path where to write the json file
+    Returns:
+        A file Path object or None if invalid directory
+    """ 
+    file_path = Path(output_file_path)
+
+    if file_path.parent.exists() == False:
+        return None
+
+    return file_path
 
 def display_identity(identity):
     """Print formated string of identity's Account, ARN, and User ID
@@ -59,7 +89,8 @@ def display_iam_roles(roles):
 
 def main():
     try:
-        profile = parse_arguments()
+        args = parse_arguments()
+        profile = args.get("profile")
         aws_session = create_aws_session(profile)
         identity = get_aws_identity(aws_session)
         display_identity(identity)
@@ -81,4 +112,8 @@ def main():
 
     except ClientError as e:
         print(f"AWS client errored with code: {e.response['Error']['Code']}", file=sys.stderr)
+        sys.exit(1)
+
+    except InvalidOutputPath as e:
+        print(str(e.value))
         sys.exit(1)
