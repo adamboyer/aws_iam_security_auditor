@@ -27,9 +27,8 @@ def parse_arguments():
 
     if args.output != None:
         output_file_path = validate_output_file_path(args.output)
-        if output_file_path == None:
-            raise InvalidOutputPath(f"All directories in the --output path must already exist, you provided {args.output}")
-
+    else:
+        return {"profile":args.profile, "output":Path("./reports/findings.json")}
     result = {"profile":args.profile, "output":output_file_path}
 
     return result
@@ -44,10 +43,12 @@ def validate_output_file_path(output_file_path: str):
     Returns:
         A file Path object or None if invalid directory
     """ 
-    file_path = Path(output_file_path)
-
-    if file_path.parent.exists() == False:
-        return None
+    try:
+        file_path = Path(output_file_path)
+        if file_path.parent.exists() == False:
+            raise InvalidOutputPath(f"All directories in the --output path must already exist, you provided {output_file_path}")
+    except Exception:
+            raise InvalidOutputPath(f"All directories in the --output path must already exist, you provided {output_file_path}")
 
     return file_path
 
@@ -115,5 +116,5 @@ def main():
         sys.exit(1)
 
     except InvalidOutputPath as e:
-        print(str(e.value))
+        print(str(e))
         sys.exit(1)

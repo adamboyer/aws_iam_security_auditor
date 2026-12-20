@@ -27,3 +27,13 @@ def test_parse_arguments_with_bad_output_path(monkeypatch, capsys):
     #Assert
     assert error_msg == "All directories in the --output path must already exist, you provided ./doesnotexist/findings.json"
 
+
+def test_parse_aruguments_without_output(monkeypatch):
+    #Arrange
+    monkeypatch.setattr(sys, "argv", ["cli.py", "--profile", "default"])
+
+    #Act
+    result = parse_arguments()
+
+    #Assert
+    assert result == {"profile": "default", "output":Path("./reports/findings.json")}
