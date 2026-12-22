@@ -11,7 +11,10 @@ def audit_iam_roles(session: object) -> list[SecurityFinding]:
     Returns:
         A consolidated list of security findings from all IAM roles and their managed and inline permission polices
     """
-    roles = list_iam_roles(session)
+    role_dicts = list_iam_roles(session)
+    roles = []
+    for role in role_dicts:
+        roles.append(role.get("RoleName"))
 
     policy_info = []
     result = []
@@ -23,8 +26,7 @@ def audit_iam_roles(session: object) -> list[SecurityFinding]:
             policy_doc = get_managed_policy_document(session, policy_arn)
             policy_info.append({"role_name":role, "policy_name":policy_name, "policy_document": policy_doc})
 
-        for inline_policy in get_role_inline_policy_names(session, role):
-            policy_name = inline_policy.get("PolicyName")
+        for policy_name in get_role_inline_policy_names(session, role):
             policy_doc = get_inline_policy_document(session, role, policy_name)
             policy_info.append({"role_name": role, "policy_name": policy_name, "policy_document": policy_doc})
 
