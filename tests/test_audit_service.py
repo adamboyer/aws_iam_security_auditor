@@ -51,7 +51,26 @@ def test_audit_iam_roles_with_one_managed_policy():
         mock_get_managed_policy_document.assert_called_once_with(mock_session, mock_managed_policies[0].get("PolicyArn"))
         mock_get_role_inline_policy_names.assert_called_once_with(mock_session, mock_role_name)
         mock_get_role_inline_policy_document.assert_not_called
-        breakpoint()
-        assert result is not None
+        expected_result = [
+            SecurityFinding(
+                rule_id='IAM-003', 
+                severity='REVIEW', 
+                role_name='MockRole', 
+                policy_name='MockPolicy', 
+                statement_number=1, 
+                description='Policy statement allows access to all resources.',
+                action=None
+            ), 
+            SecurityFinding(
+                rule_id='IAM-004', 
+                severity='REVIEW', 
+                role_name='MockRole', 
+                policy_name='MockPolicy', 
+                statement_number=1, 
+                description='Can pass privileged IAM roles to AWS services', 
+                action='iam:PassRole'
+            )
+        ]
+        assert result == expected_result 
 
 
