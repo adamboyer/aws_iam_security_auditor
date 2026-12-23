@@ -148,6 +148,33 @@ def build_wildcard_principal_findings(role_name: str, matches: list):
 
     return result
 
+def build_cross_account_trust_findings(role_name: str, matches: list) -> list[SecurityFinding]:
+    """
+    Build SecurityFinding objects for cross account trust findings
+
+    Args:
+        role_name: IAM role name
+        account: AWS account ID
+        matches: list of (statement_number, principal, principal_account_id, action)
+
+    Returns:
+        list of cross account trust SecurityFinding objects or empty list 
+    """
+    result = []
+    for statement_number, principal, principal_account, action in matches:
+        result.append(
+            SecurityFinding(
+                rule_id=IAM_006,
+                severity=REVIEW,
+                role_name=role_name,
+                policy_name="AssumeRolePolicy",
+                statement_number=statement_number,
+                description=CROSS_ACCOUNT_TRUST_RISK_DESCRIPTION.format(principal=principal, account_id=principal_account),
+                action=action
+            )
+        )
+
+    return result
 
 def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
     """
