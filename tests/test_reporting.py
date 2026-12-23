@@ -311,6 +311,7 @@ def test_build_wildcard_principal_findings():
 
     #Assert
     assert result == expected_result
+    assert False == True
 
 def test_build_cross_account_trust_findings():
     #Arrange
