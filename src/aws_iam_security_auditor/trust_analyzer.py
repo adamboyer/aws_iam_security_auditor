@@ -1,3 +1,6 @@
+from aws_iam_security_auditor.models import SecurityFinding
+from aws_iam_security_auditor.constants import WILD_CARD_PRINCIPLE_RISK_DESCRIPTION, CROSS_ACCOUNT_TRUST_RISK_DESCRIPTION, IAM_005, IAM_006, HIGH, REVIEW
+
 def extract_trust_statements_from_role(role):
     """Extract trust policy information from an IAM role
 
@@ -36,15 +39,18 @@ def analyze_role_trust(role):
         print(f"\tAction: {action}")
         print(f"\tCondition: {condition}\n")
 
-def detect_wildcard_principal(role):
-    """Detect trust-policy statements containing wildcard principals and print warning
+def detect_wildcard_principal(role: dict) -> list[tuple]:
+    """
+    Detect trust-policy statements containing wildcard principals
 
-    Keyword arguments:
-    role -- AWS IAM role dict 
+    Args:
+        role: AWS IAM role dict 
+    Returns:
+        A list of (statement_number, action) or empty list
     """
 
-    role_name = role.get("RoleName")
     statements = extract_trust_statements_from_role(role)
+    result = []
 
     for idx, statement in enumerate(statements, start=1):
         effect = statement.get("Effect", "")
@@ -58,27 +64,31 @@ def detect_wildcard_principal(role):
                 else:
                     principal = ""
 
-        action = statement.get("Action", [])
-        if isinstance(action, str):
-            action = [action]
+        actions = statement.get("Action", [])
+        if isinstance(actions, str):
+            actions = [actions]
 
-        normalize_actions = [act.lower() for act in action]
-
-        allows_assume_role = "sts:assumerole" in normalize_actions
-
+        allows_assume_role = False
+        action = None
+        for act in actions:
+            if act.lower() == "sts:assumerole":
+                allows_assume_role = True
+                action = act
+                break
 
         if effect == "Allow" and principal == "*" and allows_assume_role:
-            print("[WARNING] Wildcard principal detected")
-            print(f"Role: {role_name}")
-            print(f"Statement: {idx}")
-            print("Reason: Role trust policy permits a wildcard principal.\n")
+            result.append((idx, action))
+    return result
 
-def detect_cross_account_trust(role, account_id):
-    """Detect IAM role trust policies that allow principals from external AWS accounts to assume the role and print warning
+def detect_cross_account_trust(role: dict, account_id: str) -> list[tuple]:
+    """
+    Detect IAM role trust policies that allow principals from external AWS accounts to assume the role
 
-    Keyword arguments:
-    role -- AWS IAM role dict 
-    account_id -- AWS account ID
+    Args:
+        role: AWS IAM role dict 
+        account_id: AWS account ID
+    Returns:
+        list of (statement_number, principal, principal_account_id, action)
     """
 
     cross_account_trusts = []
@@ -89,11 +99,17 @@ def detect_cross_account_trust(role, account_id):
         if effect.lower() != "allow":
             continue 
 
-        action = statement.get("Action", [])
-        if isinstance(action, str):
-            action = [action] 
-        action = [act.lower() for act in action]
-        if "sts:assumerole" not in action:
+        actions = statement.get("Action", [])
+        action = None
+        if isinstance(actions, str):
+            actions = [actions] 
+
+        for act in actions:
+            if act.lower() == "sts:assumerole":
+                action = act
+                break
+
+        if action is None:
             continue
 
         principals = statement.get("Principal", [])
@@ -108,18 +124,9 @@ def detect_cross_account_trust(role, account_id):
             if principal_account_id is None:
                 continue
             if principal_account_id != account_id:
-                cross_account_trusts.append((idx, principal, principal_account_id))
+                cross_account_trusts.append((idx, principal, principal_account_id, action))
 
-
-
-
-    for idx, principal, principal_account_id in cross_account_trusts:
-        print("[REVIEW] Cross-account trust detected")
-        print(f"Role: {role['RoleName']}")
-        print(f"Statement: {idx}")
-        print(f"Trusted principal: {principal}")
-        print(f"External account: {principal_account_id}")
-        print("Reason: Role trusts a principal from another AWS account.\n")
+    return cross_account_trusts
 
 def extract_account_id(arn):
         

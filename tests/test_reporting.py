@@ -268,6 +268,103 @@ def test_build_broad_resource_findings_with_no_matches():
     #Assert
     assert result == expected_result
 
+def test_build_wildcard_principal_findings():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_matches = [
+        (1, "STS:ASSUMEROLE"),
+        (2, "sts:ASSUMEROLE"),
+        (6, "sts:AssumeRole")
+    ]
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-005",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=1,
+            description="Wildcard principal permits sts:AssumeRole",
+            action="STS:ASSUMEROLE"
+        ),
+        SecurityFinding(
+            rule_id="IAM-005",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=2,
+            description="Wildcard principal permits sts:AssumeRole",
+            action="sts:ASSUMEROLE"
+        ),
+        SecurityFinding(
+            rule_id="IAM-005",
+            severity="HIGH",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=6,
+            description="Wildcard principal permits sts:AssumeRole",
+            action="sts:AssumeRole"
+        ),
+    ]
+
+    #Act
+    result = build_wildcard_principal_findings(mock_role_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
+def test_build_cross_account_trust_findings():
+    #Arrange
+    mock_role_name = "MockRole"
+    mock_matches = [
+        (1, "arn:aws:iam::555666777888:role/ExternalRole", "555666777888", "STS:AssumeRole"),
+        (2, "arn:aws:iam::555666777888:role/ExternalRole", "555666777888", "sts:AssumeRole"),
+        (3, "arn:aws:iam::555666777888:role/ExternalRole", "555666777888", "STS:ASSUMEROLE"),
+    ]
+    expected_result = [
+        SecurityFinding(
+            rule_id="IAM-006",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=1,
+            description=(
+                "Role trusts principal arn:aws:iam::555666777888:role/ExternalRole "
+                "from external AWS account 555666777888"
+            ),
+            action="STS:AssumeRole"
+        ),
+        SecurityFinding(
+            rule_id="IAM-006",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=2,
+            description=(
+                "Role trusts principal arn:aws:iam::555666777888:role/ExternalRole "
+                "from external AWS account 555666777888"
+            ),
+            action="sts:AssumeRole"
+        ),
+        SecurityFinding(
+            rule_id="IAM-006",
+            severity="REVIEW",
+            role_name=mock_role_name,
+            policy_name="AssumeRolePolicy",
+            statement_number=3,
+            description=(
+                "Role trusts principal arn:aws:iam::555666777888:role/ExternalRole "
+                "from external AWS account 555666777888"
+            ),
+            action="STS:ASSUMEROLE"
+        ),
+    ]
+
+    #Act
+    result = build_cross_account_trust_findings(mock_role_name, mock_matches)
+
+    #Assert
+    assert result == expected_result
+
 def test_analyze_policy_with_full_admin():
     #Arrange
     mock_role_name = "MockRole"
