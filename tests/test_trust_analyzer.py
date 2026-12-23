@@ -150,7 +150,7 @@ def test_detect_wildcard_principal():
     #Assert
     assert result == expected_result
 
-def test_detect_cross_account_trust(capsys):
+def test_detect_cross_account_trust():
     mock_account_id = "111222333444" 
     mock_roles = [
         {
@@ -162,7 +162,7 @@ def test_detect_cross_account_trust(capsys):
                         "Principal": {
                             "AWS": "111222333444"
                         },
-                        "Action": "sts:AssumeRole"
+                        "Action": "sts:ASSUMEROLE"
                     }
                 ]
             }
@@ -176,7 +176,7 @@ def test_detect_cross_account_trust(capsys):
                         "Principal": {
                             "AWS": "555666777888"
                         },
-                        "Action": "sts:AssumeRole"
+                        "Action": "STS:AssumeRole"
                     }
                 ]
             }
@@ -190,7 +190,7 @@ def test_detect_cross_account_trust(capsys):
                         "Principal": {
                             "AWS": "arn:aws:iam::555666777888:role/ExternalRole"
                         },
-                        "Action": "sts:AssumeRole"
+                        "Action": "sts:assumerole"
                     }
                 ]
             }
@@ -228,44 +228,21 @@ def test_detect_cross_account_trust(capsys):
             }
         }
     ]
+    expected_result = [
+        [],
+        [(1, "STS:AssumeRole")],
+        [(1, "sts:assumerole")],
+        [],
+        [(1, "sts:AssumeRole"),(1, "sts:AssumeRole")],
+    ]
 
     #Act
+    result = []
     for role in mock_roles:
-        detect_cross_account_trust(role, mock_account_id)
+        result.append(detect_cross_account_trust(role, mock_account_id))
 
     #Assert
-    captured = capsys.readouterr()
-
-    assert captured.out == dedent("""\
-        [REVIEW] Cross-account trust detected
-        Role: FakeRole2
-        Statement: 1
-        Trusted principal: 555666777888
-        External account: 555666777888
-        Reason: Role trusts a principal from another AWS account.
-
-        [REVIEW] Cross-account trust detected
-        Role: FakeRole3
-        Statement: 1
-        Trusted principal: arn:aws:iam::555666777888:role/ExternalRole
-        External account: 555666777888
-        Reason: Role trusts a principal from another AWS account.
-
-        [REVIEW] Cross-account trust detected
-        Role: FakeRole5
-        Statement: 1
-        Trusted principal: arn:aws:iam::555666777888:role/ExternalRole
-        External account: 555666777888
-        Reason: Role trusts a principal from another AWS account.
-
-        [REVIEW] Cross-account trust detected
-        Role: FakeRole5
-        Statement: 1
-        Trusted principal: arn:aws:iam::555666777888:user/ExternalUser
-        External account: 555666777888
-        Reason: Role trusts a principal from another AWS account.
-
-    """)
+    assert result == expected_result
     
 
 
