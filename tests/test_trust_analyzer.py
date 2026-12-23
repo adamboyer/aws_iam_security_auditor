@@ -230,10 +230,13 @@ def test_detect_cross_account_trust():
     ]
     expected_result = [
         [],
-        [(1, "STS:AssumeRole")],
-        [(1, "sts:assumerole")],
+        [(1, '555666777888', '555666777888', "STS:AssumeRole")],
+        [(1, 'arn:aws:iam::555666777888:role/ExternalRole', '555666777888', "sts:assumerole")],
         [],
-        [(1, "sts:AssumeRole"),(1, "sts:AssumeRole")],
+        [
+            (1, 'arn:aws:iam::555666777888:role/ExternalRole', '555666777888', "sts:AssumeRole"),
+            (1, 'arn:aws:iam::555666777888:user/ExternalUser', '555666777888', "sts:AssumeRole")
+        ]
     ]
 
     #Act

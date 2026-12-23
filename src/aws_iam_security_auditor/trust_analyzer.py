@@ -39,7 +39,7 @@ def analyze_role_trust(role):
         print(f"\tAction: {action}")
         print(f"\tCondition: {condition}\n")
 
-def detect_wildcard_principal(role) -> list[SecurityFinding]:
+def detect_wildcard_principal(role: dict) -> list[tuple]:
     """
     Detect trust-policy statements containing wildcard principals
 
@@ -80,7 +80,7 @@ def detect_wildcard_principal(role) -> list[SecurityFinding]:
             result.append((idx, action))
     return result
 
-def detect_cross_account_trust(role, account_id):
+def detect_cross_account_trust(role: dict, account_id: str) -> list[tuple]:
     """
     Detect IAM role trust policies that allow principals from external AWS accounts to assume the role
 
@@ -88,11 +88,10 @@ def detect_cross_account_trust(role, account_id):
         role: AWS IAM role dict 
         account_id: AWS account ID
     Returns:
-        list of (statement_number, action)
+        list of (statement_number, principal, principal_account_id, action)
     """
 
     cross_account_trusts = []
-    result = []
     trust_statements = extract_trust_statements_from_role(role)
 
     for idx, statement in enumerate(trust_statements, start=1):
@@ -127,12 +126,7 @@ def detect_cross_account_trust(role, account_id):
             if principal_account_id != account_id:
                 cross_account_trusts.append((idx, principal, principal_account_id, action))
 
-
-
-    for idx, principal, principal_account_id, act in cross_account_trusts:
-        result.append((idx, act))
-
-    return result
+    return cross_account_trusts
 
 def extract_account_id(arn):
         
