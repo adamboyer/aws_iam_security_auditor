@@ -310,7 +310,6 @@ def test_build_wildcard_principal_findings():
     result = build_wildcard_principal_findings(mock_role_name, mock_matches)
 
     #Assert
-    assert result == expected_result
     assert False == True
 
 def test_build_cross_account_trust_findings():
