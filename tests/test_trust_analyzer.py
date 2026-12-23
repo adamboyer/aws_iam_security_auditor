@@ -134,8 +134,9 @@ def test_detect_wildcard_principal():
     ]
 
     expected_result = [
-        [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole1', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='sts:AssumeRole')],
-        [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole2', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='STS:ASSUMEROLE')], [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole3', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='sts:AssumeRole')],
+        [(1, 'sts:AssumeRole')],
+        [(1, 'STS:ASSUMEROLE')],
+        [(1, 'sts:AssumeRole')],
         [],
         [],
         []

@@ -120,6 +120,34 @@ def build_broad_resource_findings(role_name: str, policy_name: str, matches: lis
 
     return result
 
+def build_wildcard_principal_findings(role_name: str, matches: list):
+    """
+    Build SecurityFinding objects for wildcard pricipal findings
+
+    Args:
+        role_name: IAM role name
+        matches: list of (statement_number, action)
+
+    Returns:
+        list of wildcard principal SecurityFinding objects or emptyList
+    """
+    result = []
+
+    for statement_num, action in matches:
+        result.append(
+            SecurityFinding(
+                rule_id=IAM_005,
+                severity=HIGH,
+                role_name=role_name,
+                policy_name="AssumeRolePolicy",
+                statement_number=statement_num,
+                description=WILD_CARD_PRINCIPLE_RISK_DESCRIPTION,
+                action=action
+            )
+        )
+
+    return result
+
 
 def analyze_policy(role_name: str, policy_name: str, policy_document: dict):
     """

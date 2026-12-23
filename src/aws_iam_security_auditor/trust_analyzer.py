@@ -41,15 +41,14 @@ def analyze_role_trust(role):
 
 def detect_wildcard_principal(role) -> list[SecurityFinding]:
     """
-    Detect trust-policy statements containing wildcard principals and return a SecurityFinding
+    Detect trust-policy statements containing wildcard principals
 
     Args:
         role: AWS IAM role dict 
     Returns:
-        A list SecurityFinding objects or empty list
+        A list of (statement_number, action) or empty list
     """
 
-    role_name = role.get("RoleName")
     statements = extract_trust_statements_from_role(role)
     result = []
 
@@ -78,17 +77,7 @@ def detect_wildcard_principal(role) -> list[SecurityFinding]:
                 break
 
         if effect == "Allow" and principal == "*" and allows_assume_role:
-            result.append(
-                SecurityFinding(
-                    rule_id=IAM_005,
-                    severity=HIGH,
-                    role_name=role_name,
-                    policy_name=None,
-                    statement_number=idx,
-                    description=WILD_CARD_PRINCIPLE_RISK_DESCRIPTION,
-                    action=action
-                )
-            )
+            result.append((idx, action))
     return result
 
 def detect_cross_account_trust(role, account_id):
