@@ -56,7 +56,7 @@ def test_analyze_role_trust(capsys):
 
     """)
 
-def test_detect_wildcard_principal(capsys):
+def test_detect_wildcard_principal():
     #Arrange
     mock_roles = [
         {
@@ -133,30 +133,21 @@ def test_detect_wildcard_principal(capsys):
         }
     ]
 
+    expected_result = [
+        [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole1', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='sts:AssumeRole')],
+        [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole2', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='STS:ASSUMEROLE')], [SecurityFinding(rule_id='IAM-005', severity='HIGH', role_name='FakeRole3', policy_name=None, statement_number=1, description='Wildcard principal permits sts:AssumeRole', action='sts:AssumeRole')],
+        [],
+        [],
+        []
+    ]
+
     #Act
+    result = []
     for role in mock_roles:
-        detect_wildcard_principal(role)
+        result.append(detect_wildcard_principal(role))
 
     #Assert
-    captured = capsys.readouterr()
-
-    assert captured.out == dedent("""\
-        [WARNING] Wildcard principal detected
-        Role: FakeRole1
-        Statement: 1
-        Reason: Role trust policy permits a wildcard principal.
-
-        [WARNING] Wildcard principal detected
-        Role: FakeRole2
-        Statement: 1
-        Reason: Role trust policy permits a wildcard principal.
-
-        [WARNING] Wildcard principal detected
-        Role: FakeRole3
-        Statement: 1
-        Reason: Role trust policy permits a wildcard principal.
-
-    """)
+    assert result == expected_result
 
 def test_detect_cross_account_trust(capsys):
     mock_account_id = "111222333444" 

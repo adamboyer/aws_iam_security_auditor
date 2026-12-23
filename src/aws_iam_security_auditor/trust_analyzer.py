@@ -1,3 +1,6 @@
+from aws_iam_security_auditor.models import SecurityFinding
+from aws_iam_security_auditor.constants import WILD_CARD_PRINCIPLE_RISK_DESCRIPTION, CROSS_ACCOUNT_TRUST_RISK_DESCRIPTION, IAM_005, IAM_006, HIGH, REVIEW
+
 def extract_trust_statements_from_role(role):
     """Extract trust policy information from an IAM role
 
@@ -36,15 +39,19 @@ def analyze_role_trust(role):
         print(f"\tAction: {action}")
         print(f"\tCondition: {condition}\n")
 
-def detect_wildcard_principal(role):
-    """Detect trust-policy statements containing wildcard principals and print warning
+def detect_wildcard_principal(role) -> list[SecurityFinding]:
+    """
+    Detect trust-policy statements containing wildcard principals and return a SecurityFinding
 
-    Keyword arguments:
-    role -- AWS IAM role dict 
+    Args:
+        role: AWS IAM role dict 
+    Returns:
+        A list SecurityFinding objects or empty list
     """
 
     role_name = role.get("RoleName")
     statements = extract_trust_statements_from_role(role)
+    result = []
 
     for idx, statement in enumerate(statements, start=1):
         effect = statement.get("Effect", "")
@@ -58,20 +65,31 @@ def detect_wildcard_principal(role):
                 else:
                     principal = ""
 
-        action = statement.get("Action", [])
-        if isinstance(action, str):
-            action = [action]
+        actions = statement.get("Action", [])
+        if isinstance(actions, str):
+            actions = [actions]
 
-        normalize_actions = [act.lower() for act in action]
-
-        allows_assume_role = "sts:assumerole" in normalize_actions
-
+        allows_assume_role = False
+        action = None
+        for act in actions:
+            if act.lower() == "sts:assumerole":
+                allows_assume_role = True
+                action = act
+                break
 
         if effect == "Allow" and principal == "*" and allows_assume_role:
-            print("[WARNING] Wildcard principal detected")
-            print(f"Role: {role_name}")
-            print(f"Statement: {idx}")
-            print("Reason: Role trust policy permits a wildcard principal.\n")
+            result.append(
+                SecurityFinding(
+                    rule_id=IAM_005,
+                    severity=HIGH,
+                    role_name=role_name,
+                    policy_name=None,
+                    statement_number=idx,
+                    description=WILD_CARD_PRINCIPLE_RISK_DESCRIPTION,
+                    action=action
+                )
+            )
+    return result
 
 def detect_cross_account_trust(role, account_id):
     """Detect IAM role trust policies that allow principals from external AWS accounts to assume the role and print warning
